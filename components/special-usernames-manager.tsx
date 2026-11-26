@@ -28,23 +28,23 @@ interface SpecialUsername {
 const fetcher = (url: string) => fetch(url).then((res) => res.json())
 
 const colorOptions = [
-  { value: "", label: "None (Default)", class: "text-primary" },
-  { value: "orange", label: "Orange", class: "text-orange-500" },
-  { value: "red", label: "Red", class: "text-red-500" },
-  { value: "blue", label: "Blue", class: "text-blue-500" },
-  { value: "green", label: "Green", class: "text-green-500" },
-  { value: "purple", label: "Purple", class: "text-purple-500" },
-  { value: "pink", label: "Pink", class: "text-pink-500" },
-  { value: "yellow", label: "Yellow", class: "text-yellow-500" },
-  { value: "cyan", label: "Cyan", class: "text-cyan-500" },
-  { value: "emerald", label: "Emerald", class: "text-emerald-500" },
-  { value: "violet", label: "Violet", class: "text-violet-500" },
-  { value: "amber", label: "Amber", class: "text-amber-500" },
-  { value: "teal", label: "Teal", class: "text-teal-500" },
-  { value: "indigo", label: "Indigo", class: "text-indigo-500" },
-  { value: "rose", label: "Rose", class: "text-rose-500" },
-  { value: "sky", label: "Sky", class: "text-sky-500" },
-]
+  { value: "", label: "noneDefault", class: "text-primary" },
+  { value: "orange", label: "colorOrange", class: "text-orange-500" },
+  { value: "red", label: "colorRed", class: "text-red-500" },
+  { value: "blue", label: "colorBlue", class: "text-blue-500" },
+  { value: "green", label: "colorGreen", class: "text-green-500" },
+  { value: "purple", label: "colorPurple", class: "text-purple-500" },
+  { value: "pink", label: "colorPink", class: "text-pink-500" },
+  { value: "yellow", label: "colorYellow", class: "text-yellow-500" },
+  { value: "cyan", label: "colorCyan", class: "text-cyan-500" },
+  { value: "emerald", label: "colorEmerald", class: "text-emerald-500" },
+  { value: "violet", label: "colorViolet", class: "text-violet-500" },
+  { value: "amber", label: "colorAmber", class: "text-amber-500" },
+  { value: "teal", label: "colorTeal", class: "text-teal-500" },
+  { value: "indigo", label: "colorIndigo", class: "text-indigo-500" },
+  { value: "rose", label: "colorRose", class: "text-rose-500" },
+  { value: "sky", label: "colorSky", class: "text-sky-500" },
+] as const
 
 export function SpecialUsernamesManager() {
   const { t } = useLanguage()
@@ -58,7 +58,7 @@ export function SpecialUsernamesManager() {
 
   const handleAdd = async () => {
     if (!newUsername.trim()) {
-      toast.error("Username is required")
+      toast.error(t("usernameCannotBeEmpty"))
       return
     }
 
@@ -76,17 +76,17 @@ export function SpecialUsernamesManager() {
 
       if (!res.ok) {
         const data = await res.json()
-        throw new Error(data.error || "Failed to add")
+        throw new Error(data.error === "Username already exists" ? t("usernameAlreadyExists") : t("usernameAddFailed"))
       }
 
-      toast.success("Username added")
+      toast.success(t("usernameAdded"))
       setNewUsername("")
       setNewColor("")
       setNewRestricted(false)
       setIsAddDialogOpen(false)
       mutate()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to add username")
+      toast.error(error instanceof Error ? error.message : t("usernameAddFailed"))
     } finally {
       setIsAdding(false)
     }
@@ -100,13 +100,13 @@ export function SpecialUsernamesManager() {
       })
 
       if (!res.ok) {
-        throw new Error("Failed to delete")
+        throw new Error(t("usernameDeleteFailed"))
       }
 
-      toast.success("Username removed")
+      toast.success(t("usernameRemoved"))
       mutate()
     } catch (error) {
-      toast.error("Failed to delete username")
+      toast.error(t("usernameDeleteFailed"))
     } finally {
       setDeletingId(null)
     }
@@ -129,7 +129,7 @@ export function SpecialUsernamesManager() {
 
       mutate()
     } catch (error) {
-      toast.error("Failed to update")
+      toast.error(t("usernameUpdateFailed"))
     }
   }
 
@@ -150,7 +150,7 @@ export function SpecialUsernamesManager() {
 
       mutate()
     } catch (error) {
-      toast.error("Failed to update color")
+      toast.error(t("usernameColorUpdateFailed"))
     }
   }
 
@@ -169,7 +169,7 @@ export function SpecialUsernamesManager() {
               {t("specialUsernames")}
             </CardTitle>
             <CardDescription>
-              Manage usernames with custom colors or restrictions
+              {t("specialUsernamesDescription")}
             </CardDescription>
           </div>
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
@@ -183,7 +183,7 @@ export function SpecialUsernamesManager() {
               <DialogHeader>
                 <DialogTitle>{t("addSpecialUsername")}</DialogTitle>
                 <DialogDescription>
-                  Add a username with custom highlighting or restriction
+                  {t("addSpecialUsernameDescription")}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
@@ -206,7 +206,7 @@ export function SpecialUsernamesManager() {
                   >
                     {colorOptions.map((option) => (
                       <option key={option.value} value={option.value}>
-                        {option.label}
+                        {t(option.label)}
                       </option>
                     ))}
                   </select>
@@ -280,7 +280,7 @@ export function SpecialUsernamesManager() {
                     >
                       {colorOptions.map((option) => (
                         <option key={option.value} value={option.value}>
-                          {option.label}
+                          {t(option.label)}
                         </option>
                       ))}
                     </select>

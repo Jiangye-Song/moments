@@ -44,9 +44,9 @@ export function MaintenanceToggle() {
       
       const data = await res.json()
       setEnabled(data.enabled)
-      toast.success(data.enabled ? "Maintenance mode enabled" : "Maintenance mode disabled")
+      toast.success(data.enabled ? t("maintenanceEnabled") : t("maintenanceDisabled"))
     } catch (error) {
-      toast.error("Failed to update maintenance mode")
+      toast.error(t("maintenanceUpdateFailed"))
     } finally {
       setIsUpdating(false)
     }
@@ -60,7 +60,7 @@ export function MaintenanceToggle() {
           <CardTitle className="text-lg">{t("maintenanceMode")}</CardTitle>
         </div>
         <CardDescription>
-          When enabled, visitors will see a maintenance message instead of posts
+          {t("maintenanceDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -75,7 +75,7 @@ export function MaintenanceToggle() {
               <div className="flex items-start gap-2 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
                 <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
                 <p className="text-sm text-amber-700 dark:text-amber-400">
-                  Maintenance mode is currently active. Visitors cannot see any posts.
+                  {t("maintenanceActiveMessage")}
                 </p>
               </div>
             )}
@@ -88,7 +88,7 @@ export function MaintenanceToggle() {
               {isUpdating ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Updating...
+                  {t("updating")}
                 </>
               ) : enabled ? (
                 t("disableMaintenance")

@@ -44,9 +44,9 @@ export function ProtectedToggle() {
       
       const data = await res.json()
       setEnabled(data.enabled)
-      toast.success(data.enabled ? "Protected mode enabled" : "Protected mode disabled")
+      toast.success(data.enabled ? t("protectedEnabled") : t("protectedDisabled"))
     } catch (error) {
-      toast.error("Failed to update protected mode")
+      toast.error(t("protectedUpdateFailed"))
     } finally {
       setIsUpdating(false)
     }
@@ -60,7 +60,7 @@ export function ProtectedToggle() {
           <CardTitle className="text-lg">{t("protectedMode")}</CardTitle>
         </div>
         <CardDescription>
-          When enabled, users can only see their own likes &amp; comments (or replies to their comments)
+          {t("protectedDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -75,7 +75,7 @@ export function ProtectedToggle() {
               <div className="flex items-start gap-2 p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
                 <AlertTriangle className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
                 <p className="text-sm text-blue-700 dark:text-blue-400">
-                  Protected mode is active. Users can only see their own interactions and replies to their comments.
+                  {t("protectedActiveMessage")}
                 </p>
               </div>
             )}
@@ -88,7 +88,7 @@ export function ProtectedToggle() {
               {isUpdating ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Updating...
+                  {t("updating")}
                 </>
               ) : enabled ? (
                 t("disableProtected")

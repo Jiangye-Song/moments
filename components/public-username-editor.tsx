@@ -25,13 +25,13 @@ export function PublicUsernameEditor() {
   const handleSave = () => {
     const trimmed = newUsername.trim()
     if (!trimmed) {
-      toast.error("Username cannot be empty")
+      toast.error(t("usernameCannotBeEmpty"))
       return
     }
     
     setUsername(trimmed)
     setCurrentUsername(trimmed)
-    toast.success("Public username updated")
+    toast.success(t("publicUsernameUpdated"))
   }
 
   const handleClear = () => {
@@ -39,7 +39,7 @@ export function PublicUsernameEditor() {
     document.cookie = "moments_username=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/"
     setCurrentUsername("")
     setNewUsername("")
-    toast.success("Public username cleared")
+    toast.success(t("publicUsernameCleared"))
   }
 
   return (
@@ -50,13 +50,13 @@ export function PublicUsernameEditor() {
           {t("publicUsername")}
         </CardTitle>
         <CardDescription>
-          Set the username you use when liking or commenting on posts
+          {t("publicUsernameDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {currentUsername && (
           <div className="text-sm text-muted-foreground">
-            Currently signed in as: <span className="font-medium text-foreground">{currentUsername}</span>
+            {t("currentlySignedInAs")}: <span className="font-medium text-foreground">{currentUsername}</span>
           </div>
         )}
         

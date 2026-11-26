@@ -21,12 +21,12 @@ export function ChangePasscode() {
     e.preventDefault()
     
     if (newPasscode.length < 4) {
-      toast.error("New passcode must be at least 4 characters")
+      toast.error(t("newPasscodeTooShort"))
       return
     }
     
     if (newPasscode !== confirmPasscode) {
-      toast.error("New passcodes do not match")
+      toast.error(t("newPasscodesMismatch"))
       return
     }
     
@@ -46,16 +46,16 @@ export function ChangePasscode() {
       const data = await response.json()
       
       if (!response.ok) {
-        toast.error(data.error || "Failed to change passcode")
+        toast.error(data.error === "Current passcode is incorrect" ? t("incorrectCurrentPasscode") : t("passcodeChangeFailed"))
         return
       }
       
-      toast.success("Passcode changed successfully")
+      toast.success(t("passcodeChanged"))
       setCurrentPasscode("")
       setNewPasscode("")
       setConfirmPasscode("")
     } catch {
-      toast.error("Network error. Please try again.")
+      toast.error(t("networkErrorTryAgain"))
     } finally {
       setIsLoading(false)
     }
@@ -69,7 +69,7 @@ export function ChangePasscode() {
           <CardTitle className="text-lg">{t("changePasscode")}</CardTitle>
         </div>
         <CardDescription>
-          Update your admin passcode
+          {t("changePasscodeDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent>
