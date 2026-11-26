@@ -1,7 +1,7 @@
 {
   "name": "Moments",
   "short_name": "Moments",
-  "description": "Jiangye's moments - A photo sharing timeline",
+  "description": "Moments - A photo sharing timeline",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fafafa",

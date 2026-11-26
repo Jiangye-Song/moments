@@ -7,10 +7,17 @@ import { Search, X, LogOut, Play, Pause } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { SettingsSelector } from "./settings-selector";
 import { useLanguage } from "@/lib/language-context";
+import { DEFAULT_SITE_NAMES, type SiteNames } from "@/lib/i18n";
 
 const fetchMusic = async (url: string): Promise<{ url: string | null }> => {
   const response = await fetch(url);
   if (!response.ok) throw new Error("Failed to load background music");
+  return response.json();
+};
+
+const fetchSiteNames = async (url: string): Promise<{ names: SiteNames }> => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Failed to load website names");
   return response.json();
 };
 
@@ -36,14 +43,20 @@ export function Header({
   isSearchOpen = false,
   onSearchOpenChange,
 }: HeaderProps) {
-  const { t } = useLanguage();
-  const siteName = process.env.NEXT_PUBLIC_SITE_NAME;
+  const { t, language } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const { data: music } = useSWR<{ url: string | null }>("/api/music", fetchMusic);
+  const { data: siteNameData } = useSWR<{ names: SiteNames }>("/api/site-names", fetchSiteNames);
+  const configuredSiteName = siteNameData?.names[language]?.trim() ?? "";
+  const siteName = configuredSiteName || DEFAULT_SITE_NAMES[language];
   const musicUrl = music?.url;
+
+  useEffect(() => {
+    document.title = siteName;
+  }, [siteName]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -179,7 +192,7 @@ export function Header({
             </button>
           )}
 
-          {!siteName && (
+          {siteNameData && !configuredSiteName && (
             <a
               href="https://void.jy-s.com/"
               target="_blank"

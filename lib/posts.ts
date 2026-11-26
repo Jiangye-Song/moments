@@ -1,9 +1,10 @@
 import { db } from "./db"
 import { posts, comments, profile, settings, specialUsernames } from "./schema"
-import { eq, desc, ilike, or, sql, and } from "drizzle-orm"
+import { eq, desc, ilike, or, sql, and, inArray } from "drizzle-orm"
 import { DeleteObjectCommand } from "@aws-sdk/client-s3"
 import { storageBucketName, storageClient, storageKeyFromUrl } from "./storage"
 import type { Post, ProfileSettings, Comment } from "@/types"
+import type { Language, SiteNames } from "@/lib/i18n"
 
 
 const DEFAULT_PROFILE: ProfileSettings = {
@@ -583,5 +584,41 @@ export async function setBackgroundMusicUrl(url: string): Promise<void> {
     .onConflictDoUpdate({
       target: settings.key,
       set: { value: url },
+    })
+}
+
+const SITE_NAME_LANGUAGES: Language[] = ["en", "zh-CN", "zh-TW", "ja"]
+const SITE_NAME_KEYS: Record<Language, string> = {
+  en: "site_name_en",
+  "zh-CN": "site_name_zh_cn",
+  "zh-TW": "site_name_zh_tw",
+  ja: "site_name_ja",
+}
+
+export async function getSiteNames(): Promise<SiteNames> {
+  const result = await db.select({ key: settings.key, value: settings.value })
+    .from(settings)
+    .where(inArray(settings.key, Object.values(SITE_NAME_KEYS)))
+
+  const getName = (language: Language) =>
+    result.find((item) => item.key === SITE_NAME_KEYS[language])?.value ?? ""
+
+  return {
+    en: getName("en"),
+    "zh-CN": getName("zh-CN"),
+    "zh-TW": getName("zh-TW"),
+    ja: getName("ja"),
+  }
+}
+
+export async function setSiteNames(names: SiteNames): Promise<void> {
+  await db.insert(settings)
+    .values(SITE_NAME_LANGUAGES.map((language) => ({
+      key: SITE_NAME_KEYS[language],
+      value: names[language],
+    })))
+    .onConflictDoUpdate({
+      target: settings.key,
+      set: { value: sql`excluded.value` },
     })
 }
