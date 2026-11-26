@@ -24,6 +24,7 @@ const fetchSiteNames = async (url: string): Promise<{ names: SiteNames }> => {
 interface HeaderProps {
   variant?: "home" | "admin-login" | "admin";
   onLogout?: () => void;
+  displayVoidIcon?: boolean;
   // Search props (only for home variant)
   searchQuery?: string;
   onSearchQueryChange?: (query: string) => void;
@@ -36,6 +37,7 @@ interface HeaderProps {
 export function Header({
   variant = "home",
   onLogout,
+  displayVoidIcon = false,
   searchQuery = "",
   onSearchQueryChange,
   onSearch,
@@ -192,7 +194,7 @@ export function Header({
             </button>
           )}
 
-          {siteNameData && !configuredSiteName && (
+          {displayVoidIcon && (
             <a
               href="https://void.jy-s.com/"
               target="_blank"

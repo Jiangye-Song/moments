@@ -15,7 +15,7 @@ bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-Set `NEXT_PUBLIC_SITE_NAME` to override the translated header site name in every language. When set, the Void button is hidden.
+Set `DISPLAY_VOID_ICON=true` to show the Void icon in the header. It is hidden by default.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

@@ -11,10 +11,11 @@ import { useLanguage } from "@/lib/language-context"
 
 interface AdminLoginProps {
   isSetup: boolean
+  displayVoidIcon: boolean
   onSuccess: () => void
 }
 
-export function AdminLogin({ isSetup, onSuccess }: AdminLoginProps) {
+export function AdminLogin({ isSetup, displayVoidIcon, onSuccess }: AdminLoginProps) {
   const { t } = useLanguage()
   const [passcode, setPasscode] = useState("")
   const [confirmPasscode, setConfirmPasscode] = useState("")
@@ -66,7 +67,7 @@ export function AdminLogin({ isSetup, onSuccess }: AdminLoginProps) {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header variant="admin-login" />
+      <Header variant="admin-login" displayVoidIcon={displayVoidIcon} />
       <div className="flex items-center justify-center p-4" style={{ minHeight: "calc(100vh - 3.5rem)" }}>
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">

@@ -64,7 +64,7 @@ const fetcher = async (url: string) => {
 
 const PAGE_SIZE = 4
 
-export function MomentsFeed() {
+export function MomentsFeed({ displayVoidIcon }: { displayVoidIcon: boolean }) {
   const { t } = useLanguage()
   const { extractFromImage, resetToDefault, setManualColor } = usePrimaryColor()
   const router = useRouter()
@@ -240,6 +240,7 @@ export function MomentsFeed() {
       {/* Header */}
       <Header
         variant="home"
+        displayVoidIcon={displayVoidIcon}
         searchQuery={searchQuery}
         onSearchQueryChange={setSearchQuery}
         onSearch={handleSearch}

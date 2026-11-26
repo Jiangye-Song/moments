@@ -25,7 +25,7 @@ const fetcher = (url: string) => fetch(url).then((res) => res.json())
 
 const PAGE_SIZE = 4
 
-export function AdminDashboard() {
+export function AdminDashboard({ displayVoidIcon }: { displayVoidIcon: boolean }) {
   const { t } = useLanguage()
   const [authState, setAuthState] = useState<"loading" | "setup" | "login" | "authenticated">("loading")
 
@@ -115,6 +115,7 @@ export function AdminDashboard() {
     return (
       <AdminLogin
         isSetup={authState === "setup"}
+        displayVoidIcon={displayVoidIcon}
         onSuccess={() => setAuthState("authenticated")}
       />
     )
@@ -125,7 +126,7 @@ export function AdminDashboard() {
       <Toaster position="top-center" />
 
       {/* Header */}
-      <Header variant="admin" onLogout={handleLogout} />
+      <Header variant="admin" displayVoidIcon={displayVoidIcon} onLogout={handleLogout} />
 
       <main className="max-w-4xl mx-auto px-4 py-6">
         <Tabs defaultValue="posts" className="space-y-6">
