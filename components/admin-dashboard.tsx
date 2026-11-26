@@ -15,6 +15,7 @@ import { MaintenanceToggle } from "./maintenance-toggle"
 import { ProtectedToggle } from "./protected-toggle"
 import { SpecialUsernamesManager } from "./special-usernames-manager"
 import { PublicUsernameEditor } from "./public-username-editor"
+import { MusicSettings } from "./music-settings"
 import { Header } from "./header"
 import { Toaster } from "sonner"
 import { useLanguage } from "@/lib/language-context"
@@ -167,6 +168,7 @@ export function AdminDashboard() {
             <div className="space-y-6">
               <ProfileEditor profile={profile} onUpdate={mutateProfile} />
               <AccentColorEditor profile={profile} onUpdate={mutateProfile} />
+              <MusicSettings />
               <PublicUsernameEditor />
               <SpecialUsernamesManager />
             </div>

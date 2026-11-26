@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, jsonb, uuid } from "drizzle-orm/pg-core"
+import { pgTable, text, timestamp, jsonb, uuid, boolean } from "drizzle-orm/pg-core"
 
 export const profile = pgTable("profile", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -24,6 +24,7 @@ export const posts = pgTable("posts", {
   location: text("location"),  // Optional location
   createdAt: timestamp("created_at").defaultNow().notNull(),
   photos: jsonb("photos").$type<{ id: string; url: string; width?: number; height?: number }[]>().notNull().default([]),
+  isVisible: boolean("is_visible").notNull().default(true),
   likes: jsonb("likes").$type<string[]>().notNull().default([]),
   hashtags: jsonb("hashtags").$type<string[]>().notNull().default([]),
 })

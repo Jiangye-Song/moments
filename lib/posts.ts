@@ -36,14 +36,16 @@ function parseJsonArray<T>(value: T[] | string | null | undefined, defaultValue:
   return defaultValue
 }
 
-export async function getPosts(options?: { limit?: number; cursor?: string; search?: string; hashtag?: string }): Promise<{ posts: Post[]; nextCursor: string | null }> {
+export async function getPosts(options?: { limit?: number; cursor?: string; search?: string; hashtag?: string; includeHidden?: boolean }): Promise<{ posts: Post[]; nextCursor: string | null }> {
   const limit = options?.limit || 10
   const cursor = options?.cursor
   const search = options?.search?.toLowerCase()
   const hashtag = options?.hashtag?.toLowerCase()
   
   // Order by event date (desc) so latest events appear first, then by createdAt for same-date posts
-  let dbPosts = await db.select().from(posts).orderBy(desc(posts.date), desc(posts.createdAt)).limit(100) // Get more for filtering
+  let dbPosts = await db.select().from(posts)
+    .where(options?.includeHidden ? undefined : eq(posts.isVisible, true))
+    .orderBy(desc(posts.date), desc(posts.createdAt)).limit(100) // Get more for filtering
   
   // Filter by cursor (now using date + createdAt for pagination)
   if (cursor) {
@@ -87,6 +89,7 @@ export async function getPosts(options?: { limit?: number; cursor?: string; sear
         date: post.date,
         endDate: post.endDate || undefined,
         location: post.location || undefined,
+        isVisible: post.isVisible,
         createdAt: post.createdAt.toISOString(),
         likes: parseJsonArray(post.likes),
         hashtags: parseJsonArray(post.hashtags),
@@ -185,7 +188,7 @@ export async function updateProfile(profileData: Partial<ProfileSettings>): Prom
   }
 }
 
-export async function addPost(post: Omit<Post, "id" | "createdAt" | "likes" | "comments" | "hashtags">): Promise<Post> {
+export async function addPost(post: Omit<Post, "id" | "createdAt" | "likes" | "comments" | "hashtags" | "isVisible">): Promise<Post> {
   const hashtags = extractHashtags(post.description)
   
   const [newPost] = await db.insert(posts).values({
@@ -207,6 +210,7 @@ export async function addPost(post: Omit<Post, "id" | "createdAt" | "likes" | "c
     date: newPost.date,
     endDate: newPost.endDate || undefined,
     location: newPost.location || undefined,
+    isVisible: newPost.isVisible,
     createdAt: newPost.createdAt.toISOString(),
     likes: parseJsonArray(newPost.likes),
     hashtags: parseJsonArray(newPost.hashtags),
@@ -234,7 +238,7 @@ async function deletePhotoFromStorage(url: string): Promise<void> {
 
 export async function updatePost(
   postId: string,
-  updates: Partial<Pick<Post, "title" | "description" | "date" | "endDate" | "location" | "photos">>,
+  updates: Partial<Pick<Post, "title" | "description" | "date" | "endDate" | "location" | "photos" | "isVisible">>,
 ): Promise<Post | null> {
   const existingPosts = await db.select().from(posts).where(eq(posts.id, postId))
   if (existingPosts.length === 0) return null
@@ -264,6 +268,7 @@ export async function updatePost(
       ...(updates.endDate !== undefined && { endDate: updates.endDate || null }),
       ...(updates.location !== undefined && { location: updates.location || null }),
       ...(updates.photos !== undefined && { photos: updates.photos }),
+      ...(updates.isVisible !== undefined && { isVisible: updates.isVisible }),
       ...(hashtags !== undefined && { hashtags }),
     })
     .where(eq(posts.id, postId))
@@ -279,6 +284,7 @@ export async function updatePost(
     date: updatedPost.date,
     endDate: updatedPost.endDate || undefined,
     location: updatedPost.location || undefined,
+    isVisible: updatedPost.isVisible,
     createdAt: updatedPost.createdAt.toISOString(),
     likes: parseJsonArray(updatedPost.likes),
     hashtags: parseJsonArray(updatedPost.hashtags),
@@ -557,4 +563,25 @@ export async function setProtectedMode(enabled: boolean): Promise<boolean> {
   }
   
   return enabled
+}
+
+const BACKGROUND_MUSIC_KEY = "background_music_url"
+
+export async function getBackgroundMusicUrl(): Promise<string | null> {
+  const [result] = await db
+    .select({ value: settings.value })
+    .from(settings)
+    .where(eq(settings.key, BACKGROUND_MUSIC_KEY))
+    .limit(1)
+
+  return result?.value ?? null
+}
+
+export async function setBackgroundMusicUrl(url: string): Promise<void> {
+  await db.insert(settings)
+    .values({ key: BACKGROUND_MUSIC_KEY, value: url })
+    .onConflictDoUpdate({
+      target: settings.key,
+      set: { value: url },
+    })
 }

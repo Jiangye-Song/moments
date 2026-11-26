@@ -30,6 +30,7 @@ export interface Post {
   date: string
   endDate?: string  // Optional end date for date ranges
   location?: string  // Optional location
+  isVisible: boolean
   createdAt: string
   likes: string[] // Array of usernames who liked
   likeCount?: number // Total like count (used in protected mode)

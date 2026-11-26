@@ -1,11 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Search, X, LogOut } from "lucide-react";
+import useSWR from "swr";
+import { Search, X, LogOut, Play, Pause } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { SettingsSelector } from "./settings-selector";
 import { useLanguage } from "@/lib/language-context";
+
+const fetchMusic = async (url: string): Promise<{ url: string | null }> => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Failed to load background music");
+  return response.json();
+};
 
 interface HeaderProps {
   variant?: "home" | "admin-login" | "admin";
@@ -33,6 +40,27 @@ export function Header({
   const siteName = process.env.NEXT_PUBLIC_SITE_NAME;
   const pathname = usePathname();
   const router = useRouter();
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const { data: music } = useSWR<{ url: string | null }>("/api/music", fetchMusic);
+  const musicUrl = music?.url;
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (audio && musicUrl) {
+      void audio.play().catch(() => setIsPlaying(false));
+    }
+  }, [musicUrl]);
+
+  const toggleMusic = () => {
+    const audio = audioRef.current;
+    if (!audio || !musicUrl) return;
+    if (audio.paused) {
+      void audio.play().catch(() => setIsPlaying(false));
+    } else {
+      audio.pause();
+    }
+  };
 
   const handleTitleClick = () => {
     if (pathname === "/") {
@@ -81,6 +109,27 @@ export function Header({
         <div
           className={`flex items-center gap-2 ${variant === "home" && isSearchOpen ? "flex-1 sm:flex-none" : ""}`}
         >
+          {musicUrl && (
+            <button
+              type="button"
+              className="header-icon-btn"
+              onClick={toggleMusic}
+              title={isPlaying ? t("pauseBackgroundMusic") : t("playBackgroundMusic")}
+              aria-label={isPlaying ? t("pauseBackgroundMusic") : t("playBackgroundMusic")}
+              aria-pressed={isPlaying}
+            >
+              {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+            </button>
+          )}
+          <audio
+            ref={audioRef}
+            src={musicUrl ?? undefined}
+            loop
+            preload="auto"
+            className="hidden"
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+          />
           <div className={isSearchOpen ? "hidden sm:block" : ""}>
             <SettingsSelector />
           </div>

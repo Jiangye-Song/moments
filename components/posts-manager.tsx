@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react"
 import Image from "next/image"
 import { format } from "date-fns"
-import { Trash2, Edit, MessageSquare, ChevronDown, ChevronUp, Heart, Loader2 } from "lucide-react"
+import { Trash2, Edit, MessageSquare, ChevronDown, ChevronUp, Heart, Loader2, Eye, EyeOff } from "lucide-react"
 import type { Post, ProfileSettings } from "@/types"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -12,6 +12,7 @@ import { CommentsManager } from "./comments-manager"
 import { LikesManager } from "./likes-manager"
 import { PostsManagerSkeleton } from "./posts-manager-skeleton"
 import { useLanguage } from "@/lib/language-context"
+import { toast } from "sonner"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,6 +41,7 @@ export function PostsManager({ posts, totalCount, profile, onUpdate, onLoadMore,
   const [editingPost, setEditingPost] = useState<Post | null>(null)
   const [deletingPost, setDeletingPost] = useState<Post | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false)
   const loadMoreRef = useRef<HTMLDivElement>(null)
 
   // Intersection Observer for infinite scroll
@@ -70,6 +72,24 @@ export function PostsManager({ posts, totalCount, profile, onUpdate, onLoadMore,
     } finally {
       setIsDeleting(false)
       setDeletingPost(null)
+    }
+  }
+
+  const handleToggleVisibility = async (post: Post) => {
+    setIsUpdatingVisibility(true)
+    try {
+      const response = await fetch(`/api/posts/${post.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isVisible: !post.isVisible }),
+      })
+      if (!response.ok) throw new Error("Failed to update post visibility")
+      onUpdate()
+    } catch (error) {
+      console.error("Visibility update failed:", error)
+      toast.error(t("visibilityUpdateFailed"))
+    } finally {
+      setIsUpdatingVisibility(false)
     }
   }
 
@@ -133,12 +153,23 @@ export function PostsManager({ posts, totalCount, profile, onUpdate, onLoadMore,
                       <MessageSquare className="h-3 w-3" />
                       {post.comments?.length || 0}
                     </span>
+                    <span>{post.isVisible ? t("visible") : t("hidden")}</span>
                   </div>
                 </div>
               </div>
 
               {/* Actions - Hidden on mobile, shown on larger screens */}
               <div className="hidden sm:flex items-start gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleToggleVisibility(post)}
+                  disabled={isUpdatingVisibility}
+                  aria-label={post.isVisible ? t("hidePost") : t("showPost")}
+                  title={post.isVisible ? t("hidePost") : t("showPost")}
+                >
+                  {isUpdatingVisibility ? <Loader2 className="h-4 w-4 animate-spin" /> : post.isVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </Button>
                 <Button variant="ghost" size="icon" onClick={() => setEditingPost(post)}>
                   <Edit className="h-4 w-4" />
                 </Button>
@@ -156,6 +187,17 @@ export function PostsManager({ posts, totalCount, profile, onUpdate, onLoadMore,
 
               {/* Actions - Mobile: at bottom right */}
               <div className="flex sm:hidden items-center justify-end gap-1 -mt-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 px-2"
+                  onClick={() => handleToggleVisibility(post)}
+                  disabled={isUpdatingVisibility}
+                  aria-label={post.isVisible ? t("hidePost") : t("showPost")}
+                  title={post.isVisible ? t("hidePost") : t("showPost")}
+                >
+                  {isUpdatingVisibility ? <Loader2 className="h-4 w-4 animate-spin" /> : post.isVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </Button>
                 <Button variant="ghost" size="sm" className="h-8 px-2" onClick={() => setEditingPost(post)}>
                   <Edit className="h-4 w-4" />
                 </Button>

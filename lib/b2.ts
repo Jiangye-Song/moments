@@ -55,6 +55,12 @@ export async function getPresignedUploadUrl(filename: string, contentType: strin
   return presignForKey(key, contentType)
 }
 
+export async function getPresignedMusicUploadUrl(filename: string, contentType: string) {
+  const safeFilename = sanitizeFilename(filename)
+  const key = `music/${crypto.randomUUID()}-${safeFilename}`
+  return presignForKey(key, contentType)
+}
+
 /**
  * Mint two presigned PUTs sharing a UUID prefix:
  *   photos/<uuid>-<name>          (full)

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
-import { cookies } from "next/headers"
 import { getPosts, addPost, getMaintenanceMode, getSpecialUsernames, getProtectedMode, getTotalPostCount } from "@/lib/posts"
+import { isAuthenticated } from "@/lib/auth"
 import type { Post, Comment, CommentReply } from "@/types"
 
 // Filter comments for protected mode
@@ -50,9 +50,7 @@ function filterCommentsForProtectedMode(comments: Comment[], currentUsername: st
 export async function GET(request: Request) {
   try {
     // Check maintenance mode (allow admin to bypass)
-    const cookieStore = await cookies()
-    const sessionCookie = cookieStore.get("admin_session")
-    const isAdmin = !!sessionCookie?.value
+    const isAdmin = await isAuthenticated()
     
     if (!isAdmin) {
       const maintenanceEnabled = await getMaintenanceMode()
@@ -73,7 +71,7 @@ export async function GET(request: Request) {
     const username = searchParams.get("username") || undefined
     
     const [result, usernameColors, protectedEnabled, totalCount] = await Promise.all([
-      getPosts({ limit, cursor, search, hashtag }),
+      getPosts({ limit, cursor, search, hashtag, includeHidden: isAdmin }),
       getSpecialUsernames(),
       isAdmin ? Promise.resolve(false) : getProtectedMode(),
       isAdmin ? getTotalPostCount() : Promise.resolve(undefined)
