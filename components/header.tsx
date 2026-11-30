@@ -202,7 +202,7 @@ export function Header({
               className={`header-icon-btn void-icon-outer group ${variant === "home" && isSearchOpen ? "hidden sm:inline-flex" : "inline-flex"}`}
             >
               <img
-                src="https://jy-s.com/wp-content/uploads/2025/01/damage-void-icon-2048x2048-jdl821dd.png"
+                src="https://jy-s.com/res/void.png"
                 alt="Void"
                 className="void-icon w-4 h-4 object-contain"
               />
