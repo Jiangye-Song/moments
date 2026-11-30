@@ -90,9 +90,9 @@ export function PostCard({ post, profile, usernameColors, onRequestUsername, onU
               <span className="text-sm">{formattedDate}</span>
             </div>
             {post.location && (
-              <div className="flex min-w-0 items-start gap-1">
+              <div className="flex min-w-0 flex-1 items-start gap-1">
                 <MapPin className="h-3 w-3 flex-shrink-0" />
-                <span className="min-w-0 break-words text-sm">{post.location}</span>
+                <span className="min-w-0 break-all text-sm">{post.location}</span>
               </div>
             )}
           </div>
