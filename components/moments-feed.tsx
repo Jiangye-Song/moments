@@ -399,7 +399,7 @@ export function MomentsFeed({ displayVoidIcon }: { displayVoidIcon: boolean }) {
                 </div>
 
                 {/* Posts */}
-                <div className="flex-1 pl-2 sm:pl-4 md:pl-6">
+                <div className="min-w-0 flex-1 pl-2 sm:pl-4 md:pl-6">
                   {group.posts.map((post) => (
                     <PostCard
                       key={post.id}

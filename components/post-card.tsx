@@ -75,7 +75,7 @@ export function PostCard({ post, profile, usernameColors, onRequestUsername, onU
 
           {/* Description */}
           {post.description && (
-            <p className="text-foreground text-sm mb-3 whitespace-pre-wrap leading-relaxed">
+            <p className="text-foreground text-sm mb-3 whitespace-pre-wrap break-words leading-relaxed">
               <HashtagText text={post.description} onHashtagClick={onHashtagClick} />
             </p>
           )}
@@ -90,9 +90,9 @@ export function PostCard({ post, profile, usernameColors, onRequestUsername, onU
               <span className="text-sm">{formattedDate}</span>
             </div>
             {post.location && (
-              <div className="flex items-center gap-1 whitespace-nowrap">
+              <div className="flex min-w-0 items-start gap-1">
                 <MapPin className="h-3 w-3 flex-shrink-0" />
-                <span className="text-sm">{post.location}</span>
+                <span className="min-w-0 break-words text-sm">{post.location}</span>
               </div>
             )}
           </div>
